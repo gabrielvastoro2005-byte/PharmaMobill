@@ -1,8 +1,10 @@
-.gradle/
-.kotlin/
+﻿.gradle/
+build/
+*/build/
 .idea/
-**/build/
+.kotlin/
 local.properties
 *.iml
+*.apk
+*.aab
 .DS_Store
-iosApp/*.xcodeproj/

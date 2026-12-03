@@ -1,35 +1,54 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.composeCompiler)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_11
+    }
+}
+dependencies {
+    implementation(project(":shared"))
+
+    implementation(libs.androidx.activity.compose)
+
+    implementation(libs.compose.uiToolingPreview)
+    debugImplementation(libs.compose.uiTooling)
 }
 
 android {
-    namespace = "pe.farmaturno"
-    compileSdk = 36
+    namespace = "pe.edu.upeu.pharmamobil"
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "pe.farmaturno"
-        minSdk = 24
-        targetSdk = 36
+        applicationId = "pe.edu.upeu.pharmamobil"
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "1.0"
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
-    buildFeatures { compose = true }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
-}
-kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
-dependencies {
-    implementation(project(":shared"))
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.collection:collection:1.5.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0-beta01")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0-beta01")
-    implementation("org.jetbrains.compose.runtime:runtime:1.11.1")
-    implementation("org.jetbrains.compose.ui:ui:1.11.1")
+    buildFeatures {
+        compose = true
+    }
 }

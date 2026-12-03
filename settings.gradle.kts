@@ -1,3 +1,5 @@
+rootProject.name = "PharmaMobil"
+
 pluginManagement {
     repositories {
         google {
@@ -11,6 +13,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
 dependencyResolutionManagement {
     repositories {
         google {
@@ -23,5 +26,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "FarmaTurno"
-include(":shared", ":androidApp")
+
+include(":androidApp")
+include(":shared")
