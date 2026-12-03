@@ -2,6 +2,7 @@ package pe.edu.upeu.pharmamobil
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -83,158 +88,113 @@ private val ScreenSaver = Saver<Screen, Int>(
 
 @Composable
 fun App() = KoinContext {
-
     var pantallaActual by rememberSaveable(stateSaver = ScreenSaver) {
         mutableStateOf<Screen>(Screen.Inicio)
     }
-
-    var darkTheme by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    val drawerState = rememberDrawerState(
-        initialValue = DrawerValue.Closed
-    )
-
+    var darkTheme by rememberSaveable { mutableStateOf(false) }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    PharmaMobilTheme(
-        darkTheme = darkTheme
-    ) {
-
-        ModalNavigationDrawer(
-
-            drawerState = drawerState,
-
-            drawerContent = {
-
-                ModalDrawerSheet {
-
-                    DrawerHeader()
-
-                    HorizontalDivider()
-
-                    Spacer(
-                        modifier = Modifier.height(12.dp)
-                    )
-
-                    DESTINOS.forEach { destino ->
-
-                        NavigationDrawerItem(
-                            label = {
-                                Text(destino.titulo)
-                            },
-                            selected = pantallaActual == destino.screen,
-                            onClick = {
-
-                                pantallaActual = destino.screen
-
-                                scope.launch {
-                                    drawerState.close()
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = destino.icono,
-                                    contentDescription = null
-                                )
-                            },
-                            modifier = Modifier.padding(
-                                NavigationDrawerItemDefaults.ItemPadding
-                            )
-                        )
+    PharmaMobilTheme(darkTheme = darkTheme) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val seleccionar: (Screen) -> Unit = { pantallaActual = it }
+            when {
+                maxWidth >= 840.dp -> PermanentNavigationDrawer(
+                    drawerContent = {
+                        PermanentDrawerSheet {
+                            MenuContenido(pantallaActual, darkTheme, seleccionar) { darkTheme = it }
+                        }
                     }
+                ) { Contenido(pantallaActual) }
 
-                    Spacer(
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    HorizontalDivider()
-
-                    ModoOscuro(
-                        activo = darkTheme,
-                        onCambiar = { darkTheme = it }
-                    )
-                }
-            }
-        ) {
-
-            Scaffold(
-
-                topBar = {
-
-                    TopAppBar(
-
-                        title = {
-                            Text(
-                                text = tituloDe(pantallaActual)
+                maxWidth >= 600.dp -> Row(Modifier.fillMaxSize()) {
+                    NavigationRail(header = {
+                        Switch(checked = darkTheme, onCheckedChange = { darkTheme = it },
+                            modifier = Modifier.padding(top = 8.dp))
+                    }) {
+                        DESTINOS.forEach { destino ->
+                            NavigationRailItem(
+                                selected = pantallaActual == destino.screen,
+                                onClick = { seleccionar(destino.screen) },
+                                icon = { Icon(destino.icono, contentDescription = null) },
+                                label = { Text(destino.titulo) }
                             )
-                        },
-
-                        navigationIcon = {
-
-                            IconButton(
-                                onClick = {
-
-                                    scope.launch {
-
-                                        drawerState.open()
-                                    }
-                                }
-                            ) {
-
-                                Icon(
-                                    imageVector = Icons.Default.Menu,
-                                    contentDescription = "Abrir menú"
-                                )
-                            }
-                        },
-
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    )
+                        }
+                    }
+                    Box(Modifier.weight(1f)) { Contenido(pantallaActual) }
                 }
 
-            ) { paddingValues ->
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
+                else -> ModalNavigationDrawer(
+                    drawerState = drawerState,
+                    drawerContent = {
+                        ModalDrawerSheet {
+                            MenuContenido(pantallaActual, darkTheme, { destino ->
+                                seleccionar(destino)
+                                scope.launch { drawerState.close() }
+                            }) { darkTheme = it }
+                        }
+                    }
                 ) {
-
-                    when (pantallaActual) {
-
-                        Screen.Inicio ->
-                            InicioScreen()
-
-                        Screen.Productos ->
-                            ProductoScreen(
-                                viewModel = koinViewModel()
-                            )
-
-                        Screen.Clientes ->
-                            ClienteScreen(
-                                viewModel = koinViewModel()
-                            )
-
-                        Screen.Pedidos ->
-                            EstadoVacio(
-                                icono = Icons.Default.ShoppingCart,
-                                titulo = "Pedidos en construcción",
-                                descripcion = "Este módulo llega en una próxima sesión del curso.",
-                                modifier = Modifier.align(Alignment.Center)
-                            )
-                    }
+                    Contenido(pantallaActual) { scope.launch { drawerState.open() } }
                 }
             }
         }
     }
 }
 
+@Composable
+private fun MenuContenido(actual: Screen, oscuro: Boolean, seleccionar: (Screen) -> Unit, cambiarTema: (Boolean) -> Unit) {
+    DrawerHeader()
+    HorizontalDivider()
+    Spacer(Modifier.height(12.dp))
+    DESTINOS.forEach { destino ->
+        NavigationDrawerItem(
+            label = { Text(destino.titulo) },
+            selected = actual == destino.screen,
+            onClick = { seleccionar(destino.screen) },
+            icon = { Icon(destino.icono, contentDescription = null) },
+            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    HorizontalDivider()
+    ModoOscuro(activo = oscuro, onCambiar = cambiarTema)
+}
+
+@Composable
+private fun Contenido(actual: Screen, abrirMenu: (() -> Unit)? = null) {
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(tituloDe(actual)) },
+            navigationIcon = {
+                if (abrirMenu != null) {
+                    IconButton(onClick = abrirMenu) {
+                        Icon(Icons.Default.Menu, contentDescription = "Abrir menú")
+                    }
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        )
+    }) { relleno ->
+        Box(Modifier.fillMaxSize().padding(relleno)) {
+            when (actual) {
+                Screen.Inicio -> InicioScreen()
+                Screen.Productos -> ProductoScreen(viewModel = koinViewModel())
+                Screen.Clientes -> ClienteScreen(viewModel = koinViewModel())
+                Screen.Pedidos -> EstadoVacio(
+                    icono = Icons.Default.ShoppingCart,
+                    titulo = "Pedidos",
+                    descripcion = "Todavía no hay pedidos registrados.",
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun DrawerHeader() {

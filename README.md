@@ -1,6 +1,6 @@
-# PharmaMobil — Unidad 1, Tarea 4
+# PharmaMobil — Unidad 1, Tarea 7
 
-Catálogo asíncrono con suspend, Flow y estados.
+Navegación adaptativa y tema azul claro/oscuro.
 
 ```powershell
 .\gradlew.bat :androidApp:assembleDebug :shared:testAndroidHostTest --no-configuration-cache
