@@ -81,7 +81,7 @@ internal fun DispatchPage(
         }
         Panel {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Glyph(Icons.Outlined.Schedule, Lime, Pine)
+                Glyph(Icons.Outlined.Schedule, SkyBlue, Navy)
                 Column {
                     Text("Asignación FEFO", fontWeight = FontWeight.Bold)
                     Text("Por fecha de vencimiento", fontSize = 12.sp, color = Muted)

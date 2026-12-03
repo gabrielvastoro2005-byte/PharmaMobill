@@ -36,14 +36,14 @@ internal fun InventoryPage(inventory: Inventory, today: LocalDate, onReceive: ()
 
     Page {
         PageTitle("Inventario", "Controla el stock y los vencimientos por lote.")
-        Surface(color = Pine, shape = PanelShape, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = Navy, shape = PanelShape, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.DateRange, null, Modifier.size(16.dp), tint = Lime)
-                    Text("Estado del inventario", fontSize = 13.sp, color = Lime, fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Outlined.DateRange, null, Modifier.size(16.dp), tint = SkyBlue)
+                    Text("Estado del inventario", fontSize = 13.sp, color = SkyBlue, fontWeight = FontWeight.SemiBold)
                 }
                 Row(Modifier.fillMaxWidth()) {
                     Metric("Lotes", inventory.lots.size, Modifier.weight(1f))
@@ -57,7 +57,7 @@ internal fun InventoryPage(inventory: Inventory, today: LocalDate, onReceive: ()
             Spacer(Modifier.weight(1f))
             FilledTonalButton(
                 onClick = onReceive, contentPadding = PaddingValues(horizontal = 11.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = Lime, contentColor = Pine)
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = SkyBlue, contentColor = Navy)
             ) {
                 Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
                 Text("Nuevo lote", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -94,7 +94,7 @@ internal fun InventoryPage(inventory: Inventory, today: LocalDate, onReceive: ()
 private fun Metric(label: String, count: Int, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(count.toString(), fontSize = 27.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = White)
-        Text(label, fontSize = 11.sp, color = Color(0xFFD9E5D9))
+        Text(label, fontSize = 11.sp, color = Color(0xFFDFEBFB))
     }
 }
 
@@ -104,8 +104,8 @@ private fun LotCard(lot: Lot, today: LocalDate) {
     val colors = when (status) {
         LotStatus.SOON -> Color(0xFFFFE9BB) to Color(0xFF694608)
         LotStatus.EXPIRED -> Color(0xFFF9DFD9) to Danger
-        LotStatus.ACTIVE -> Color(0xFFE5EFD8) to Pine
-        LotStatus.DEPLETED -> Color(0xFFEEF0EA) to Muted
+        LotStatus.ACTIVE -> SkyBlue to Navy
+        LotStatus.DEPLETED -> Color(0xFFEDF2F8) to Muted
     }
     val icon = when (lot.category) {
         Category.PROTECTION -> Icons.Outlined.HealthAndSafety
@@ -115,7 +115,7 @@ private fun LotCard(lot: Lot, today: LocalDate) {
     Surface(shape = PanelShape, border = BorderStroke(1.dp, Line), color = White, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Glyph(icon, Color(0xFFE9E9F4), Color(0xFF46446C))
+                Glyph(icon, Color(0xFFE7F0FC), Navy)
                 Column(Modifier.weight(1f)) {
                     Text(lot.product, fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
                     Text("Lote ${lot.code}", fontSize = 12.sp, color = Muted)
@@ -147,16 +147,16 @@ internal fun HistoryPage(inventory: Inventory) {
         inventory.history.forEach { movement ->
             val outgoing = movement.type == MovementType.OUT
             val sign = if (outgoing) "−" else "+"
-            val bg = if (outgoing) Color(0xFFFFE9BB) else Color(0xFFE5EFD8)
+            val bg = if (outgoing) Color(0xFFFFE9BB) else SkyBlue
             val icon = if (outgoing) Icons.Outlined.Outbox else Icons.Outlined.MoveToInbox
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Glyph(icon, bg, Pine)
+                    Glyph(icon, bg, Navy)
                     Column(Modifier.weight(1f)) {
                         Text(movement.product, fontWeight = FontWeight.Bold)
                         Text("${movement.type.label} · ${movement.date.shortLabel()}", fontSize = 12.sp, color = Muted)
                     }
-                    Text("$sign${movement.units} u.", fontWeight = FontWeight.Bold, color = Pine)
+                    Text("$sign${movement.units} u.", fontWeight = FontWeight.Bold, color = Navy)
                 }
                 HorizontalDivider(color = Line)
                 movement.lines.forEach { allocation ->

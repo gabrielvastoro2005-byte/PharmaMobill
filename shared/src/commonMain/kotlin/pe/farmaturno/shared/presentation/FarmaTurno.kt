@@ -23,20 +23,22 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.datetime.LocalDate
 import pe.farmaturno.shared.domain.*
 
-internal val Pine = Color(0xFF172E25)
-internal val Paper = Color(0xFFF6F5EE)
-internal val White = Color(0xFFFFFEFA)
-internal val Ink = Color(0xFF182B23)
-internal val Muted = Color(0xFF4C6055)
-internal val Line = Color(0xFFDDE1D7)
-internal val Lime = Color(0xFFDAEDAA)
+internal val Navy = Color(0xFF153D73)
+internal val Paper = Color(0xFFF3F7FC)
+internal val White = Color(0xFFFFFFFF)
+internal val Ink = Color(0xFF112C4C)
+internal val Muted = Color(0xFF4B617A)
+internal val Line = Color(0xFFD7E2EF)
+internal val SkyBlue = Color(0xFFD4E7FF)
 internal val Danger = Color(0xFF8D2924)
 internal val PanelShape = RoundedCornerShape(18.dp)
 
 private val theme = lightColorScheme(
-    primary = Pine, onPrimary = White, primaryContainer = Lime, onPrimaryContainer = Ink,
+    primary = Navy, onPrimary = White, primaryContainer = SkyBlue, onPrimaryContainer = Ink,
+    secondary = Navy, onSecondary = White, secondaryContainer = SkyBlue,
+    onSecondaryContainer = Ink, surfaceTint = Navy,
     background = Paper, onBackground = Ink, surface = White, onSurface = Ink,
-    onSurfaceVariant = Muted, surfaceVariant = Color(0xFFEDF1E7), outline = Muted,
+    onSurfaceVariant = Muted, surfaceVariant = Color(0xFFEAF1FA), outline = Muted,
     outlineVariant = Line, error = Danger
 )
 
@@ -101,19 +103,19 @@ private fun BrandHeader() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(34.dp).background(Pine, RoundedCornerShape(10.dp)),
+            Modifier.size(34.dp).background(Navy, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Outlined.Add, null, modifier = Modifier.size(23.dp), tint = Lime) }
+        ) { Icon(Icons.Outlined.Add, null, modifier = Modifier.size(23.dp), tint = SkyBlue) }
         Spacer(Modifier.width(9.dp))
-        Text("FarmaTurno", color = Pine, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text("FarmaTurno", color = Navy, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.weight(1f))
         Row(
-            Modifier.background(Color(0xFFE9EFDD), CircleShape).padding(horizontal = 10.dp, vertical = 6.dp),
+            Modifier.background(SkyBlue, CircleShape).padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Icon(Icons.Outlined.Storage, null, Modifier.size(15.dp), tint = Pine)
-            Text("Datos locales", color = Pine, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Outlined.Storage, null, Modifier.size(15.dp), tint = Navy)
+            Text("Datos locales", color = Navy, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
